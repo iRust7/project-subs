@@ -1,0 +1,22 @@
+.theme-bg,.btn,.send-btn,#scrollUp{background:#292d32}
+.theme-color,.boxed-btn,.border-btn{color:#292d32}
+.boxed-btn{color:#292d32!important;background:#fff;border-color:#292d32}
+.boxed-btn:hover{background:#292d32;border-color:#292d32;color:#fff!important}
+.border-btn{border-color:#292d32}
+.border-btn::before,.send-btn::before,.btn::before{background:#30343a}
+.preloader .preloader-circle{border-top-color:#292d32}
+.owl-carousel:hover .owl-nav div:hover{background:#30343a;color:#fff}
+.main-header .main-menu ul li:hover>a,.main-header .main-menu ul ul.submenu>li>a:hover,.slicknav_menu .slicknav_nav a:hover,.pagination-area .page-link:hover,.pagination-area .page-item.active .page-link:hover{color:#292d32}
+.main-header .main-menu ul ul.submenu{border-top-color:#292d32}
+.slicknav_menu .slicknav_icon-bar{background-color:#292d32!important}
+.pagination-area .page-item.active .page-link::before{background:#292d32}
+.footer-bottom-area .footer-copy-right p a,.footer-menu ul li a:hover{color:#c5c8cc}
+.blog-area .single-blog .blog-caption .blog-cap-top span{background:#292d32;color:#fff}
+.blog-area .single-blog .blog-caption .blog-cap-top ul li a,.blog-area .single-blog .blog-caption .blog-cap-mid p a:hover{color:#292d32}
+.header-mid .logo a,.sticky-logo a,.footer-logo a{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:auto;font-weight:900;line-height:1.2;letter-spacing:.04em}
+.header-mid .logo a{font-size:clamp(2rem,4vw,3rem);color:#292d32}
+.sticky-logo a{font-size:1.6rem;color:#fff}
+.footer-logo a{font-size:2rem;color:#fff}
+.header-mid .logo img{max-width:155px;max-height:52px;width:auto;height:auto;object-fit:contain}
+.sticky-logo img{max-width:95px;max-height:36px;width:auto;height:auto;object-fit:contain}
+.footer-logo img{max-width:150px;max-height:50px;width:auto;height:auto;object-fit:contain}

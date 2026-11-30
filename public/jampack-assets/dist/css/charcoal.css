@@ -1,0 +1,5 @@
+.btn-primary{background-color:#292d32;border-color:#292d32;color:#fff}
+.btn-primary:hover,.btn-primary:focus,.btn-primary:not(:disabled):not(.disabled).active,.btn-primary:not(:disabled):not(.disabled):active{background-color:#30343a;border-color:#30343a;color:#fff}
+.text-primary{color:#292d32!important}
+.hk-menu .menu-header .navbar-brand .brand-img,.hk-pg-auth .navbar-brand .brand-img{max-width:100%;max-height:40px;width:auto;height:auto}
+.hk-menu .menu-header .navbar-brand span.brand-img,.hk-pg-auth .navbar-brand span.brand-img{font-size:1.6rem;font-weight:800;line-height:1.2;color:#292d32}

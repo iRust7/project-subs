@@ -1,0 +1,43 @@
+<?php
+
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\SubscriptionController;
+use Illuminate\Support\Facades\Route;
+
+require __DIR__.'/newsletter.php';
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/categori', [NewsController::class, 'category'])->name('categori');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/latest_news', [NewsController::class, 'latest'])->name('latest_news');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::get('/elements', [PageController::class, 'elements'])->name('elements');
+Route::get('/blog', [BlogController::class, 'index'])->name('blog');
+Route::get('/single-blog', [BlogController::class, 'show'])->name('single-blog');
+Route::get('/details', [NewsController::class, 'details'])->name('details');
+Route::get('/subscribe', [SubscriptionController::class, 'show'])->name('subscribe.show');
+Route::post('/subscribe/activate', [SubscriptionController::class, 'activate'])->middleware(['auth', 'throttle:5,1'])->name('subscribe.activate');
+Route::get('/articles/{slug}', [NewsController::class, 'article'])->name('articles.show');
+
+Route::get('/login', [LoginController::class, 'show'])->name('login');
+Route::get('/register', [RegisterController::class, 'show'])->middleware('guest')->name('register');
+Route::post('/register', [RegisterController::class, 'store'])->middleware(['guest', 'throttle:5,1'])->name('register.store');
+Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:manage-posts'])->group(function (): void {
+    Route::get('/', [DashboardController::class, 'index'])->name('index');
+    Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
+    Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
+    Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
+    Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
+    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+});
