@@ -27,7 +27,7 @@ class NewsController extends Controller
     {
         $post = Post::where('slug', $slug)->where('published', true)->firstOrFail();
 
-        if ($post->premium && ! $request->user()?->demo_access_expires_at?->isFuture()) {
+        if ($post->premium && ! $request->user()?->hasPremiumAccess()) {
             return view('landing.details', [
                 'post' => (object) $post->only(['title', 'image', 'premium']),
                 'preview' => mb_substr($post->body, 0, min(180, max(0, mb_strlen($post->body) - 1))),

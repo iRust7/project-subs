@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SubscriptionController;
@@ -25,6 +26,13 @@ Route::get('/single-blog', [BlogController::class, 'show'])->name('single-blog')
 Route::get('/details', [NewsController::class, 'details'])->name('details');
 Route::get('/subscribe', [SubscriptionController::class, 'show'])->name('subscribe.show');
 Route::post('/subscribe/activate', [SubscriptionController::class, 'activate'])->middleware(['auth', 'throttle:5,1'])->name('subscribe.activate');
+Route::post('/membership/webhook', [MembershipController::class, 'webhook'])->name('membership.webhook');
+Route::middleware('auth')->group(function (): void {
+    Route::get('/membership', [MembershipController::class, 'account'])->name('membership.account');
+    Route::post('/membership/checkout', [MembershipController::class, 'checkout'])->middleware('throttle:5,1')->name('membership.checkout');
+    Route::get('/membership/payments/{payment}', [MembershipController::class, 'payment'])->name('membership.payment');
+    Route::post('/membership/payments/{payment}/refresh', [MembershipController::class, 'refresh'])->middleware('throttle:5,1')->name('membership.refresh');
+});
 Route::get('/articles/{slug}', [NewsController::class, 'article'])->name('articles.show');
 
 Route::get('/login', [LoginController::class, 'show'])->name('login');

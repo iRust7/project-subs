@@ -37,9 +37,9 @@
                                      <p class="about-pera1 mb-25" style="white-space: pre-line">{{ $preview }}</p>
                                      <div class="single-news mb-30">
                                          <div class="whats-news-caption">
-                                              <h4>Akses uji coba premium — simulasi tanpa pembayaran</h4>
-                                              <p>Aktifkan akses TEST selama 30 hari untuk membaca artikel lengkap. Newsletter tidak membuka akses premium.</p>
-                                              <a href="{{ route('subscribe.show') }}" class="boxed-btn">Lihat akses uji coba</a>
+                                               <h4>INS Premium — Midtrans SANDBOX</h4>
+                                               <p>Berlangganan dengan transaksi uji coba SANDBOX atau gunakan akses TEST terpisah. Tidak ada pembayaran sungguhan. Newsletter tidak membuka akses premium.</p>
+                                               <a href="{{ route('subscribe.show') }}" class="boxed-btn">Lihat akses uji coba dan membership</a>
                                          </div>
                                      </div>
                                      @elseif (isset($post))

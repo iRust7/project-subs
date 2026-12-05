@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -16,6 +17,25 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function hasPremiumAccess(): bool
+    {
+        return $this->demo_access_expires_at?->isFuture() || $this->subscriptions()
+            ->where('starts_at', '<=', now())
+            ->where('expires_at', '>', now())
+            ->whereHas('payment', fn ($query) => $query->where('status', 'paid'))
+            ->exists();
+    }
 
     /**
      * Get the attributes that should be cast.

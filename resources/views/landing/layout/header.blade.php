@@ -72,7 +72,8 @@
                                              <li><a href="{{ route('contact') }}">Kontak</a></li>
                                             <li><a href="#">Halaman</a>
                                                 <ul class="submenu">
-                                                      <li><a href="{{ route('subscribe.show') }}">Langganan (Demo)</a></li>
+                                                      <li><a href="{{ route('subscribe.show') }}">INS Premium</a></li>
+                                                      @auth <li><a href="{{ route('membership.account') }}">Akun Membership</a></li> @endauth
                                                       <li><a href="{{ route('admin.index') }}">Kelola Berita</a></li>
                                                      <li><a href="{{ route('blog') }}">Blog</a></li>
                                                      <li><a href="{{ route('single-blog') }}">Detail Blog</a></li>
