@@ -45,7 +45,7 @@
                                                       <img src="{{ asset($post->image ?: 'news-assets/assets/img/news/whatNews1.jpg') }}" alt="">
                                                  </div>
                                                  <div class="what-cap">
-                                                     <span class="color1">Kabar Terbaru</span>
+                                                     <span class="color1">{{ $post->premium ? 'Eksklusif INS' : 'Kabar Terbaru' }}</span>
                                                      <h4><a href="{{ route('articles.show', $post->slug) }}">{{ $post->title }}</a></h4>
                                                  </div>
                                              </div>

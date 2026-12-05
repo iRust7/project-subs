@@ -57,8 +57,14 @@ class AdminDashboardTest extends TestCase
         }
     }
 
-    public function test_public_home_links_to_jampack_demo(): void
+    public function test_admin_navigation_only_appears_for_administrators(): void
     {
-        $this->get(route('home'))->assertOk()->assertSee('href="'.route('admin.index').'"', false);
+        $this->get(route('home'))->assertOk()->assertDontSee('href="'.route('admin.index').'"', false);
+
+        $reader = User::factory()->create();
+        $this->actingAs($reader)->get(route('home'))->assertOk()->assertDontSee('href="'.route('admin.index').'"', false);
+
+        DB::table('users')->where('id', $reader->id)->update(['is_admin' => true]);
+        $this->actingAs($reader->fresh())->get(route('home'))->assertOk()->assertSee('href="'.route('admin.index').'"', false);
     }
 }

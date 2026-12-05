@@ -21,15 +21,8 @@
                             <div class="row d-flex justify-content-between align-items-center">
                                 <div class="header-info-left">
                                     <ul>
-                                        <li><img src="{{ asset('news-assets/assets/img/icon/header_icon1.png') }}" alt="">34ºc, Cerah </li>
-                                        <li><img src="{{ asset('news-assets/assets/img/icon/header_icon1.png') }}" alt="">Selasa, 18 Juni 2019</li>
-                                    </ul>
-                                </div>
-                                <div class="header-info-right">
-                                    <ul class="header-social">
-                                        <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-                                        <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-                                       <li> <a href="#"><i class="fab fa-pinterest-p"></i></a></li>
+                                        <li>Berita Terkini Indonesia</li>
+                                        <li>{{ now()->locale('id')->translatedFormat('l, d F Y') }}</li>
                                     </ul>
                                 </div>
                             </div>
@@ -70,31 +63,38 @@
                                              <li><a href="{{ route('about') }}">Tentang</a></li>
                                              <li><a href="{{ route('latest_news') }}">Berita Terbaru</a></li>
                                              <li><a href="{{ route('contact') }}">Kontak</a></li>
-                                            <li><a href="#">Halaman</a>
-                                                <ul class="submenu">
-                                                      <li><a href="{{ route('subscribe.show') }}">INS Premium</a></li>
-                                                      @auth <li><a href="{{ route('membership.account') }}">Akun Membership</a></li> @endauth
-                                                      <li><a href="{{ route('admin.index') }}">Kelola Berita</a></li>
+                                             <li><a href="{{ route('subscribe.show') }}">INS Premium</a></li>
+                                             <li><a href="{{ route('blog') }}">Halaman</a>
+                                                 <ul class="submenu">
+                                                       @auth <li><a href="{{ route('membership.account') }}">Akun Membership</a></li> @endauth
+                                                        @guest
+                                                            <li><a href="{{ route('login') }}">Masuk</a></li>
+                                                            <li><a href="{{ route('register') }}">Daftar pembaca</a></li>
+                                                        @endguest
+                                                       @can('manage-posts') <li><a href="{{ route('admin.index') }}">Kelola Berita</a></li> @endcan
                                                      <li><a href="{{ route('blog') }}">Blog</a></li>
                                                      <li><a href="{{ route('single-blog') }}">Detail Blog</a></li>
                                                      <li><a href="{{ route('details') }}">Detail Kategori</a></li>
-                                                </ul>
-                                            </li>
+                                                 </ul>
+                                             </li>
+                                             @auth
+                                                 <li><a href="{{ route('membership.account') }}">{{ auth()->user()->name }}</a></li>
+                                                 <li><form method="POST" action="{{ route('logout') }}">@csrf <button type="submit" class="genric-btn primary-border">Keluar</button></form></li>
+                                             @endauth
                                         </ul>
                                     </nav>
                                 </div>
                             </div>
-                            <div class="col-xl-2 col-lg-2 col-md-4">
-                                <div class="header-right-btn f-right d-none d-lg-block">
-                                    <i class="fas fa-search special-tag"></i>
-                                    <div class="search-box">
-                                        <form action="#">
-                                            <input type="text" placeholder="Cari">
-
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
+                             <div class="col-xl-2 col-lg-2 col-md-4 d-none d-lg-block">
+                                 <div class="button-group-area">
+                                     @guest
+                                         <a href="{{ route('login') }}" class="genric-btn primary-border">Masuk</a>
+                                         <a href="{{ route('register') }}" class="genric-btn primary-border">Daftar</a>
+                                     @else
+                                         <a href="{{ route('membership.account') }}" class="genric-btn primary-border">Membership</a>
+                                     @endguest
+                                 </div>
+                             </div>
                             <!-- Mobile Menu -->
                             <div class="col-12">
                                 <div class="mobile_menu d-block d-md-none"></div>

@@ -30,6 +30,7 @@
                                       <img src="{{ asset($post->image ?? 'news-assets/assets/img/trending/trending_top.jpg') }}" alt="">
                                 </div>
                                 <div class="section-tittle mb-30 pt-30">
+                                     @if (isset($post) && $post->premium) <span class="color1">Eksklusif INS</span> @endif
                                      <h3>{{ $post->title ?? 'Para Ibu di Luar Angkasa' }}</h3>
                                 </div>
                                 <div class="about-prea">
@@ -37,13 +38,21 @@
                                      <p class="about-pera1 mb-25" style="white-space: pre-line">{{ $preview }}</p>
                                      <div class="single-news mb-30">
                                          <div class="whats-news-caption">
-                                               <h4>INS Premium — Midtrans SANDBOX</h4>
-                                               <p>Berlangganan dengan transaksi uji coba SANDBOX atau gunakan akses TEST terpisah. Tidak ada pembayaran sungguhan. Newsletter tidak membuka akses premium.</p>
-                                               <a href="{{ route('subscribe.show') }}" class="boxed-btn">Lihat akses uji coba dan membership</a>
+                                                <h4>Artikel Eksklusif INS</h4>
+                                                <p>Lanjutkan membaca dengan akses INS Premium. Transaksi Midtrans SANDBOX hanya uji coba, bukan pembayaran sungguhan; akses TEST terpisah tanpa transaksi. Newsletter tidak membuka akses premium.</p>
+                                                @guest
+                                                    <a href="{{ route('login') }}" class="boxed-btn">Masuk untuk membaca</a>
+                                                    <a href="{{ route('register') }}" class="boxed-btn">Daftar pembaca</a>
+                                                @else
+                                                    <a href="{{ route('subscribe.show') }}" class="boxed-btn">Lihat paket dan akses TEST</a>
+                                                @endguest
                                          </div>
                                      </div>
                                      @elseif (isset($post))
                                     <p class="about-pera1 mb-25" style="white-space: pre-line">{{ $post->body }}</p>
+                                    @if ($post->premium)
+                                        <p><a href="{{ route('membership.account') }}">Lihat status akses di akun membership</a></p>
+                                    @endif
                                     @else
                                     <p class="about-pera1 mb-25">Ibu itu seperti…kancing? Ibu seperti lem. Ibu seperti pinggiran piza. Ibulah yang memastikan semuanya berjalan—sejak kelahiran hingga bekal sekolah.</p>
                                     <p class="about-pera1 mb-25">Ibu itu seperti…kancing? Ibu seperti lem. Ibu seperti pinggiran piza. Ibulah yang memastikan semuanya berjalan—sejak kelahiran hingga bekal sekolah.</p>

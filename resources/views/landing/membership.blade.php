@@ -2,36 +2,70 @@
 
 @section('content')
     <main>
-        <section class="whats-news-area pt-50 pb-20">
-            <div class="container"><div class="row"><div class="col-lg-8">
-                <div class="section-tittle mb-30"><h3>Akun INS Premium</h3></div>
-                <div class="single-news mb-30"><div class="whats-news-caption">
-                    <p role="status"><strong>MIDTRANS SANDBOX — seluruh transaksi di bawah adalah uji coba, bukan pembayaran sungguhan.</strong></p>
-                    <h4>{{ auth()->user()->name }}</h4><p>{{ auth()->user()->email }}</p>
-                    <p>Manfaat: artikel premium lengkap, akses selama 30 hari per pesanan berhasil, tanpa perpanjangan otomatis. Berita gratis dan newsletter tetap terpisah.</p>
-                    @if (auth()->user()->hasPremiumAccess())
-                        <p role="status">Akses premium aktif.</p>
-                    @else
-                        <p role="status">Belum ada akses premium aktif.</p>
-                    @endif
-                    @if (auth()->user()->demo_access_expires_at)
-                        <p>Akses TEST terpisah: {{ auth()->user()->demo_access_expires_at->isFuture() ? 'aktif sampai' : 'berakhir pada' }} {{ auth()->user()->demo_access_expires_at->format('d M Y H:i') }}.</p>
-                    @endif
-                    <h4>Periode membership SANDBOX</h4>
-                    @forelse ($subscriptions as $subscription)
-                         <p>{{ $subscription->starts_at->format('d M Y H:i') }} – {{ $subscription->expires_at->format('d M Y H:i') }} · {{ $subscription->payment->status !== 'paid' ? 'Akses dicabut ('.strtoupper($subscription->payment->status).')' : ($subscription->starts_at->isFuture() ? 'Terjadwal' : ($subscription->expires_at->isFuture() ? 'Aktif' : 'Berakhir')) }}</p>
-                    @empty
-                        <p>Belum ada periode membership dari transaksi SANDBOX.</p>
-                    @endforelse
-                    <h4>Riwayat pesanan</h4>
+        <section class="whats-news-area pt-50 pb-20" aria-labelledby="membership-title">
+            <div class="container box_1170">
+                <div class="section-tittle mb-30">
+                    <h1 id="membership-title">Akun INS Premium</h1>
+                    <p>Halo, {{ auth()->user()->name }}. Kelola akses dan lihat riwayat pesanan Anda.</p>
+                </div>
+                <p role="status"><strong>MIDTRANS SANDBOX — seluruh transaksi di bawah adalah uji coba, bukan pembayaran sungguhan.</strong></p>
+                <div class="row">
+                    <div class="col-lg-8 col-md-7">
+                        <div class="single-news mb-30">
+                            <div class="whats-news-caption">
+                                <h2>Status akses</h2>
+                                @if (auth()->user()->hasPremiumAccess())
+                                    <p role="status">Akses artikel Eksklusif INS aktif.</p>
+                                @else
+                                    <p role="status">Belum ada akses artikel Eksklusif INS aktif.</p>
+                                @endif
+                                <p>Akun: {{ auth()->user()->email }}</p>
+                                @if (auth()->user()->demo_access_activated_at)
+                                    <p>Akses TEST terpisah: {{ auth()->user()->demo_access_expires_at?->isFuture() ? 'aktif' : 'berakhir' }} · {{ auth()->user()->demo_access_activated_at->format('d M Y H:i') }} – {{ auth()->user()->demo_access_expires_at?->format('d M Y H:i') ?? 'tanggal akhir tidak tersedia' }}. Tanpa transaksi.</p>
+                                @else
+                                    <p>Akses TEST belum diaktifkan.</p>
+                                @endif
+                                <div class="button-group-area">
+                                    <a href="{{ route('subscribe.show') }}" class="genric-btn primary">Lihat paket INS Premium</a>
+                                    <a href="{{ route('latest_news') }}" class="genric-btn primary-border">Baca berita terbaru</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-5">
+                        <div class="single-defination mb-30">
+                            <h2>Periode membership SANDBOX</h2>
+                            @forelse ($subscriptions as $subscription)
+                                <p>{{ $subscription->starts_at->format('d M Y H:i') }} – {{ $subscription->expires_at->format('d M Y H:i') }}<br>{{ $subscription->payment->status === 'refunded' ? 'Akses dicabut (dikembalikan)' : ($subscription->payment->status !== 'paid' ? 'Akses dicabut ('.strtoupper($subscription->payment->status).')' : ($subscription->starts_at->isFuture() ? 'Terjadwal' : ($subscription->expires_at->isFuture() ? 'Aktif' : 'Berakhir'))) }}</p>
+                            @empty
+                                <p>Belum ada periode membership dari transaksi SANDBOX.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-top-border">
+                    <h2 class="mb-30">Manfaat INS Premium</h2>
+                    <div class="row">
+                        <div class="col-md-4 mb-30"><div class="single-defination"><h3 class="mb-20">Artikel lengkap</h3><p>Baca artikel Eksklusif INS selama akses aktif.</p></div></div>
+                        <div class="col-md-4 mb-30"><div class="single-defination"><h3 class="mb-20">30 hari per pesanan</h3><p>Setiap pesanan SANDBOX yang dikonfirmasi server memberi 30 hari akses, tanpa perpanjangan otomatis.</p></div></div>
+                        <div class="col-md-4 mb-30"><div class="single-defination"><h3 class="mb-20">Pilihan akses</h3><p>Akses TEST satu kali tanpa pembayaran terpisah dari pesanan SANDBOX. Berita gratis tetap tersedia; newsletter tidak memberi akses premium.</p></div></div>
+                    </div>
+                </div>
+
+                <div class="section-top-border" aria-labelledby="orders-title">
+                    <h2 id="orders-title" class="mb-30">Riwayat pesanan SANDBOX</h2>
                     @forelse ($payments as $payment)
-                        <p><a href="{{ route('membership.payment', $payment) }}">{{ $payment->order_id }}</a> · Rp{{ number_format($payment->amount, 0, ',', '.') }} · {{ strtoupper($payment->status) }} · {{ $payment->created_at->format('d M Y H:i') }}</p>
+                        <div class="single-defination mb-20">
+                            <h3><a href="{{ route('membership.payment', $payment) }}">{{ $payment->order_id }}</a></h3>
+                            <p>Status: {{ $payment->status === 'refunded' ? 'Dikembalikan — akses dari pesanan ini dicabut' : strtoupper($payment->status) }} · Rp{{ number_format($payment->amount, 0, ',', '.') }} · {{ $payment->created_at->format('d M Y H:i') }}</p>
+                            <a href="{{ route('membership.payment', $payment) }}">Lihat detail dan status pesanan</a>
+                        </div>
                     @empty
                         <p>Belum ada pesanan.</p>
                     @endforelse
-                    <a href="{{ route('subscribe.show') }}" class="boxed-btn">Lihat paket INS Premium</a>
-                </div></div>
-            </div></div></div>
+                </div>
+            </div>
         </section>
     </main>
 @endsection

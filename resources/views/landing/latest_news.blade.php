@@ -122,6 +122,7 @@
                                 @if ($posts->isNotEmpty())
                                     @foreach ($posts as $post)
                                         <div class="section-tittle mb-30 pt-30">
+                                            @if ($post->premium) <span class="color1">Eksklusif INS</span> @endif
                                             <h3><a href="{{ route('articles.show', $post->slug) }}">{{ $post->title }}</a></h3>
                                         </div>
                                     @endforeach

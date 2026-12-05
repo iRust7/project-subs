@@ -145,7 +145,7 @@
                             @foreach ($posts as $post)
                             <div class="weekly-single">
                                  <div class="weekly-img"><img src="{{ asset($post->image ?: 'news-assets/assets/img/news/weeklyNews2.jpg') }}" alt=""></div>
-                                <div class="weekly-caption"><span class="color1">Berita</span><h4><a href="{{ route('articles.show', $post->slug) }}">{{ $post->title }}</a></h4></div>
+                                <div class="weekly-caption"><span class="color1">{{ $post->premium ? 'Eksklusif INS' : 'Berita' }}</span><h4><a href="{{ route('articles.show', $post->slug) }}">{{ $post->title }}</a></h4></div>
                             </div>
                             @endforeach
                             <div class="weekly-single">
