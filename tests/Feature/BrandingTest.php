@@ -28,10 +28,14 @@ class BrandingTest extends TestCase
         $html = $this->get(route('login'))->assertOk()->getContent();
 
         $this->assertStringContainsString('<title>Login | Indonesia News Special</title>', $html);
-        $this->assertStringContainsString('class="brand-img d-inline-block">INS</span>', $html);
+        $this->assertStringContainsString('indonews-special-editorial-masthead.png', $html);
+        $this->assertFileExists(public_path('news-assets/assets/img/logo/indonews-special-editorial-masthead.png'));
         $this->assertStringNotContainsString('Jampack.svg', $html);
         $this->assertStringNotContainsString('AZ News', $html);
         $this->assertStringContainsString('jampack-assets/dist/css/charcoal.css', $html);
+
+        $register = $this->get(route('register'))->assertOk()->getContent();
+        $this->assertStringContainsString('indonews-special-editorial-masthead.png', $register);
 
         $sidebar = (string) $this->view('admin.layout.sidebar');
         $this->assertStringContainsString('class="brand-img">INS</span>', $sidebar);
@@ -43,5 +47,16 @@ class BrandingTest extends TestCase
 
         $css = file_get_contents(public_path('jampack-assets/dist/css/charcoal.css'));
         $this->assertStringContainsString('max-width:100%;max-height:40px;width:auto;height:auto', $css);
+    }
+
+    public function test_footer_has_four_functional_columns_without_dead_links(): void
+    {
+        $html = (string) $this->withViewErrors([])->view('landing.layout.footer');
+
+        $this->assertSame(4, substr_count($html, 'col-xl-3'));
+        $this->assertStringContainsString(route('home'), $html);
+        $this->assertStringContainsString(route('latest_news'), $html);
+        $this->assertStringContainsString(route('subscribe.show'), $html);
+        $this->assertStringNotContainsString('href="#"', $html);
     }
 }

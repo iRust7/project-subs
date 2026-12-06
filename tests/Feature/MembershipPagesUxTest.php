@@ -20,7 +20,7 @@ class MembershipPagesUxTest extends TestCase
             ->assertSee('single-defination')
             ->assertSee('Ringkasan pesanan')
             ->assertSee('Rp29.000')
-            ->assertSee('Masuk untuk checkout SANDBOX')
+            ->assertSee('Masuk untuk checkout')
             ->assertSee(route('register'))
             ->assertDontSee('action="'.route('membership.checkout').'"', false)
             ->assertDontSee('Selasa, 18 Juni 2019')
@@ -41,7 +41,7 @@ class MembershipPagesUxTest extends TestCase
             ->assertSee('action="'.route('membership.checkout').'"', false)
             ->assertSee('action="'.route('subscribe.activate').'"', false)
             ->assertSee('action="'.route('logout').'"', false)
-            ->assertSee('Aktifkan akses TEST tanpa pembayaran')
+            ->assertSee('Aktifkan akses pengenalan tanpa biaya')
             ->assertDontSee(route('admin.index'));
 
         $this->assertStringNotContainsString('href="#"', explode('</header>', $response->getContent())[0]);
@@ -61,8 +61,8 @@ class MembershipPagesUxTest extends TestCase
         $payment = $reader->payments()->create(['order_id' => '<script>order</script>', 'amount' => 29000, 'status' => 'pending', 'checkout_url' => $url]);
 
         $this->actingAs($reader)->get(route('membership.payment', $payment))->assertOk()
-            ->assertSee('Menunggu konfirmasi SANDBOX')
-            ->assertSee('Buka checkout SANDBOX')
+            ->assertSee('Menunggu konfirmasi pembayaran SANDBOX')
+            ->assertSee('Buka checkout pengujian')
             ->assertSee('href="'.$url.'"', false)
             ->assertSee('action="'.route('membership.refresh', $payment).'"', false)
             ->assertSee('&lt;script&gt;order&lt;/script&gt;', false)
@@ -71,13 +71,13 @@ class MembershipPagesUxTest extends TestCase
         $payment->update(['status' => 'paid', 'paid_at' => now()]);
         $this->get(route('membership.payment', $payment))->assertOk()
             ->assertSee('Pesanan SANDBOX dikonfirmasi server')
-            ->assertDontSee('Buka checkout SANDBOX')
+            ->assertDontSee('Buka checkout pengujian')
             ->assertDontSee('href="'.$url.'"', false);
 
         $payment->update(['status' => 'refunded']);
         $this->get(route('membership.payment', $payment))->assertOk()
             ->assertSee('Akses dari pesanan ini dicabut')
-            ->assertDontSee('Buka checkout SANDBOX');
+            ->assertDontSee('Buka checkout pengujian');
 
         $this->get(route('membership.account'))->assertOk()
             ->assertSee('Dikembalikan — akses dari pesanan ini dicabut')

@@ -20,7 +20,7 @@ class PremiumPaywallTest extends TestCase
         $preview = mb_substr($body, 0, 180);
 
         $this->assertTrue($post->fresh()->premium);
-        $this->get(route('articles.show', $post->slug))->assertOk()->assertSee($preview)->assertDontSee('SECRET NEVER SHOWN')->assertSee(route('subscribe.show'))->assertSee('SANDBOX');
+        $this->get(route('articles.show', $post->slug))->assertOk()->assertSee($preview)->assertDontSee('SECRET NEVER SHOWN')->assertSee(route('subscribe.show'))->assertSee('akses pengenalan');
 
         $user = User::factory()->create();
         $this->actingAs($user)->get(route('articles.show', $post->slug))->assertOk()->assertDontSee('SECRET NEVER SHOWN');
@@ -61,7 +61,7 @@ class PremiumPaywallTest extends TestCase
 
     public function test_subscribe_is_explanatory_and_does_not_collect_payment(): void
     {
-        $this->get(route('subscribe.show'))->assertOk()->assertSee('SANDBOX')->assertSee('Newsletter')->assertSee(route('latest_news'));
+        $this->get(route('subscribe.show'))->assertOk()->assertDontSee('SANDBOX')->assertSee('Newsletter')->assertSee(route('latest_news'));
         $this->post(route('subscribe.show'), ['card' => '1234'])->assertStatus(405);
     }
 

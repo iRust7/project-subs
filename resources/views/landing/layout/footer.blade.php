@@ -3,7 +3,7 @@
        <div class="footer-area footer-padding fix">
             <div class="container">
                 <div class="row d-flex justify-content-between">
-                    <div class="col-xl-5 col-lg-5 col-md-7 col-sm-12">
+                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
                         <div class="single-footer-caption">
                             <div class="single-footer-caption">
                                 <!-- logo -->
@@ -12,19 +12,30 @@
                                 </div>
                                 <div class="footer-tittle">
                                     <div class="footer-pera">
-                                         <p>Berita Terkini Indonesia</p>
+                                           <p>Berita Terkini Indonesia. Pilihan berita dan bacaan untuk pembaca yang ingin mengikuti perkembangan penting.</p>
                                     </div>
-                                </div>
-                                <!-- social -->
-                                <div class="footer-social">
-                                    <a href="#"><i class="fab fa-twitter"></i></a>
-                                    <a href="#"><i class="fab fa-instagram"></i></a>
-                                    <a href="#"><i class="fab fa-pinterest-p"></i></a>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-4  col-sm-6">
+                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                        <div class="single-footer-caption mt-60">
+                            <div class="footer-tittle">
+                                <h4>Navigasi</h4>
+                                <ul>
+                                    <li><a href="{{ route('home') }}">Beranda</a></li>
+                                    <li><a href="{{ route('latest_news') }}">Berita Terbaru</a></li>
+                                    <li><a href="{{ route('subscribe.show') }}">INS Premium</a></li>
+                                    @auth
+                                        <li><a href="{{ route('membership.account') }}">Membership Saya</a></li>
+                                    @else
+                                        <li><a href="{{ route('login') }}">Masuk</a></li>
+                                    @endauth
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
                         <div class="single-footer-caption mt-60">
                             <div class="footer-tittle">
                                 <h4>Buletin</h4>
@@ -48,19 +59,19 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-xl-3 col-lg-3 col-md-5 col-sm-6">
+                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
                         <div class="single-footer-caption mb-50 mt-60">
                             <div class="footer-tittle">
-                                <h4>Galeri Instagram</h4>
+                                        <h4>Galeri INS</h4>
                             </div>
                             <div class="instagram-gellay">
                                 <ul class="insta-feed">
-                                    <li><a href="#"><img src="{{ asset('news-assets/assets/img/post/instra1.jpg') }}" alt=""></a></li>
-                                    <li><a href="#"><img src="{{ asset('news-assets/assets/img/post/instra2.jpg') }}" alt=""></a></li>
-                                    <li><a href="#"><img src="{{ asset('news-assets/assets/img/post/instra3.jpg') }}" alt=""></a></li>
-                                    <li><a href="#"><img src="{{ asset('news-assets/assets/img/post/instra4.jpg') }}" alt=""></a></li>
-                                    <li><a href="#"><img src="{{ asset('news-assets/assets/img/post/instra5.jpg') }}" alt=""></a></li>
-                                    <li><a href="#"><img src="{{ asset('news-assets/assets/img/post/instra6.jpg') }}" alt=""></a></li>
+                                    <li><img src="{{ asset('news-assets/assets/img/post/instra1.jpg') }}" alt="Galeri INS 1"></li>
+                                    <li><img src="{{ asset('news-assets/assets/img/post/instra2.jpg') }}" alt="Galeri INS 2"></li>
+                                    <li><img src="{{ asset('news-assets/assets/img/post/instra3.jpg') }}" alt="Galeri INS 3"></li>
+                                    <li><img src="{{ asset('news-assets/assets/img/post/instra4.jpg') }}" alt="Galeri INS 4"></li>
+                                    <li><img src="{{ asset('news-assets/assets/img/post/instra5.jpg') }}" alt="Galeri INS 5"></li>
+                                    <li><img src="{{ asset('news-assets/assets/img/post/instra6.jpg') }}" alt="Galeri INS 6"></li>
                                 </ul>
                             </div>
                         </div>
@@ -82,11 +93,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="footer-menu f-right">
-                                <ul>
-                                    <li><a href="#">Ketentuan Penggunaan</a></li>
-                                    <li><a href="#">Kebijakan Privasi</a></li>
-                                     <li><a href="{{ route('contact') }}">Kontak</a></li>
-                                </ul>
+                                 <ul><li><a href="{{ route('contact') }}">Kontak</a></li></ul>
                             </div>
                         </div>
                     </div>

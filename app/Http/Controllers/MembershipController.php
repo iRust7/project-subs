@@ -18,6 +18,12 @@ class MembershipController extends Controller
 {
     private const PRICE = 29000;
 
+    private const CHANNELS = [
+        'qris' => ['other_qris'],
+        'ewallet' => ['gopay', 'shopeepay', 'dana', 'ovo'],
+        'bank' => ['bca_va', 'bni_va', 'bri_va', 'echannel', 'permata_va'],
+    ];
+
     public function account(Request $request): View
     {
         return view('landing.membership', [
@@ -28,8 +34,9 @@ class MembershipController extends Controller
 
     public function checkout(Request $request): RedirectResponse
     {
-        if ($request->except('_token') !== []) {
-            return back()->withErrors(['payment' => 'Checkout tidak menerima harga atau metode pembayaran dari browser.']);
+        $data = $request->validate(['channel' => ['required', 'in:qris,ewallet,bank']]);
+        if ($request->except('_token', 'channel') !== []) {
+            return back()->withErrors(['payment' => 'Checkout tidak menerima harga atau parameter tambahan dari browser.']);
         }
 
         $key = config('services.midtrans.server_key');
@@ -49,6 +56,7 @@ class MembershipController extends Controller
                     'transaction_details' => ['order_id' => $payment->order_id, 'gross_amount' => self::PRICE],
                     'customer_details' => ['first_name' => $request->user()->name, 'email' => $request->user()->email],
                     'item_details' => [['id' => 'ins-premium-30d', 'price' => self::PRICE, 'quantity' => 1, 'name' => 'INS Premium 30 hari (SANDBOX)']],
+                    'enabled_payments' => self::CHANNELS[$data['channel']],
                 ]);
         } catch (ConnectionException $exception) {
             return redirect()->route('membership.payment', $payment)

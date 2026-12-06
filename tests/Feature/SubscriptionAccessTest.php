@@ -34,17 +34,17 @@ class SubscriptionAccessTest extends TestCase
 
     public function test_activation_is_visible_one_time_and_never_accepts_payment_details(): void
     {
-        $this->get(route('subscribe.show'))->assertOk()->assertSee('Rp29.000')->assertSee('QRIS')->assertSee('e-wallet')->assertSee('transfer bank')->assertSee(route('register'));
+        $this->get(route('subscribe.show'))->assertOk()->assertSee('Rp29.000')->assertSee('Masuk untuk checkout')->assertSee(route('register'));
         $this->post(route('subscribe.activate'))->assertRedirect(route('login'));
         $user = User::factory()->create();
-        $this->actingAs($user)->get(route('subscribe.show'))->assertSee('Aktifkan akses TEST tanpa pembayaran')->assertSee('name="_token"', false);
+        $this->actingAs($user)->get(route('subscribe.show'))->assertSee('Aktifkan akses pengenalan tanpa biaya')->assertSee('name="_token"', false)->assertSee('value="qris"', false)->assertSee('value="ewallet"', false)->assertSee('value="bank"', false);
         $this->post(route('subscribe.activate'), ['price' => 0, 'plan' => 'forever', 'payment' => 'bank', 'card' => 'secret'])->assertRedirect(route('subscribe.show'))->assertSessionHasErrors('activation');
         $this->assertNull($user->fresh()->demo_access_activated_at);
         $this->post(route('subscribe.activate'))->assertRedirect(route('subscribe.show'))->assertSessionHas('status', 'Akses uji coba diaktifkan — tidak ada pembayaran atau transaksi.');
         $firstExpiry = $user->fresh()->demo_access_expires_at;
         $this->assertNotNull($user->fresh()->demo_access_activated_at);
         $this->assertEqualsWithDelta(now()->addDays(30)->timestamp, $firstExpiry->timestamp, 3);
-        $this->get(route('subscribe.show'))->assertDontSee('Aktifkan akses TEST tanpa pembayaran')->assertSee('Akses TEST aktif sampai');
+        $this->get(route('subscribe.show'))->assertDontSee('Aktifkan akses pengenalan tanpa biaya')->assertSee('Akses pengenalan aktif sampai');
         $this->post(route('subscribe.activate'))->assertSessionHas('status', 'Akses uji coba sudah pernah diaktifkan; tidak dapat diulang atau diperpanjang.');
         $this->assertEquals($firstExpiry, $user->fresh()->demo_access_expires_at);
         $this->get(route('subscribe.activate'))->assertStatus(405);
@@ -68,7 +68,7 @@ class SubscriptionAccessTest extends TestCase
         $this->travel(30)->days();
         $this->get(route('articles.show', $post->slug))->assertDontSee('PRIVATE END');
         $this->get(route('articles.show', $post->slug))->assertDontSee('PRIVATE END');
-        $this->get(route('subscribe.show'))->assertSee('Akses TEST berakhir')->assertDontSee('Aktifkan akses TEST tanpa pembayaran');
+        $this->get(route('subscribe.show'))->assertSee('Akses pengenalan berakhir')->assertDontSee('Aktifkan akses pengenalan tanpa biaya');
         $this->post(route('subscribe.activate'))->assertRedirect();
         $this->get(route('articles.show', $post->slug))->assertDontSee('PRIVATE END');
     }

@@ -41,13 +41,13 @@ class PublicMembershipIntegrationTest extends TestCase
 
         $reader = User::factory()->create();
         $this->actingAs($reader)->get(route('articles.show', $post->slug))->assertOk()
-            ->assertSee('Lihat paket dan akses TEST')->assertSee(route('subscribe.show'))
+            ->assertSee('Lihat paket dan akses pengenalan')->assertSee(route('subscribe.show'))
             ->assertDontSee('Masuk untuk membaca')->assertDontSee('PRIVATE END');
 
         $reader->forceFill(['demo_access_activated_at' => now(), 'demo_access_expires_at' => now()->addDays(30)])->save();
         $this->get(route('articles.show', $post->slug))->assertOk()
             ->assertSee('PRIVATE END')->assertSee(route('membership.account'))
-            ->assertDontSee('Lihat paket dan akses TEST');
+            ->assertDontSee('Lihat paket dan akses pengenalan');
     }
 
     public function test_paid_and_test_periods_are_separate_and_refund_is_not_shown_as_active(): void
@@ -58,7 +58,7 @@ class PublicMembershipIntegrationTest extends TestCase
         $reader->subscriptions()->create(['payment_id' => $paid->id, 'starts_at' => now()->subDay(), 'expires_at' => now()->addDays(29)]);
 
         $this->actingAs($reader)->get(route('membership.account'))->assertOk()
-            ->assertSee('Manfaat INS Premium')->assertSee('Akses TEST terpisah: aktif')
+            ->assertSee('Manfaat INS Premium')->assertSee('Akses pengenalan terpisah: aktif')
             ->assertSee($reader->demo_access_activated_at->format('d M Y H:i'))
             ->assertSee($reader->demo_access_expires_at->format('d M Y H:i'))
             ->assertSee('INS-paid')->assertSee('Aktif')
@@ -73,7 +73,7 @@ class PublicMembershipIntegrationTest extends TestCase
 
         $reader->forceFill(['demo_access_expires_at' => now()->subMinute()])->save();
         $this->get(route('membership.account'))->assertOk()->assertSee('Belum ada akses artikel Eksklusif INS aktif.')
-            ->assertSee('Akses TEST terpisah: berakhir');
+            ->assertSee('Akses pengenalan terpisah: berakhir');
         $this->get(route('articles.show', $post->slug))->assertDontSee('PAID END');
     }
 
@@ -85,7 +85,7 @@ class PublicMembershipIntegrationTest extends TestCase
         $reader->subscriptions()->create(['payment_id' => $payment->id, 'starts_at' => now()->subHour(), 'expires_at' => now()->addDays(30)]);
 
         $this->actingAs($reader)->get(route('membership.account'))->assertOk()
-            ->assertSee('Akses TEST belum diaktifkan.')->assertSee('Akses artikel Eksklusif INS aktif.')
+            ->assertSee('Akses pengenalan belum diaktifkan.')->assertSee('Akses artikel Eksklusif INS aktif.')
             ->assertSee('INS-paid-only')->assertSee(route('membership.payment', $payment));
         $this->get(route('articles.show', $post->slug))->assertSee('PAID ONLY END');
 

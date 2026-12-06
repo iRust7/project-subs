@@ -27,18 +27,20 @@ class MembershipPaymentTest extends TestCase
         config(['services.midtrans.server_key' => null]);
         $this->post(route('membership.checkout'))->assertRedirect(route('login'));
         $user = User::factory()->create();
-        $this->actingAs($user)->post(route('membership.checkout'))->assertSessionHasErrors('payment');
+        $this->actingAs($user)->post(route('membership.checkout'), ['channel' => 'qris'])->assertSessionHasErrors('payment');
         $this->assertDatabaseCount('payments', 0);
         config(['services.midtrans.server_key' => 'sandbox-test-key']);
         Http::fake(['app.sandbox.midtrans.com/*' => Http::response(['redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/token'], 201)]);
-        $this->post(route('membership.checkout'), ['amount' => 0, 'method' => 'free'])->assertSessionHasErrors('payment');
-        $this->post(route('membership.checkout'))->assertRedirect();
+        $this->post(route('membership.checkout'), ['channel' => 'free'])->assertSessionHasErrors('channel');
+        $this->post(route('membership.checkout'), ['channel' => 'qris', 'amount' => 0])->assertSessionHasErrors('payment');
+        $this->post(route('membership.checkout'), ['channel' => 'qris'])->assertRedirect();
         $payment = Payment::firstOrFail();
         $this->assertSame(29000, $payment->amount);
         $this->assertSame('pending', $payment->status);
         $this->assertDatabaseCount('subscriptions', 0);
         Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Basic '.base64_encode('sandbox-test-key:'))
-            && $request['transaction_details']['gross_amount'] === 29000 && $request['transaction_details']['order_id'] === $payment->order_id);
+            && $request['transaction_details']['gross_amount'] === 29000 && $request['transaction_details']['order_id'] === $payment->order_id
+            && $request['enabled_payments'] === ['other_qris']);
         $this->get(route('membership.payment', $payment))->assertOk()->assertSee('SANDBOX')->assertSee('Buka checkout');
     }
 
@@ -48,9 +50,22 @@ class MembershipPaymentTest extends TestCase
         $this->actingAs(User::factory()->create());
         foreach (['https://app.sandbox.midtrans.com.evil.test/snap/x', 'http://app.sandbox.midtrans.com/snap/x', 'https://app.sandbox.midtrans.com:444/snap/x', 'https://app.sandbox.midtrans.com@evil.test/snap/x'] as $index => $url) {
             Http::fake(['app.sandbox.midtrans.com/*' => Http::response(['redirect_url' => $url], 201)]);
-            $this->post(route('membership.checkout'))->assertSessionHasErrors('payment');
+            $this->post(route('membership.checkout'), ['channel' => 'bank'])->assertSessionHasErrors('payment');
             $this->assertDatabaseCount('payments', $index + 1);
             $this->assertNull(Payment::latest('id')->firstOrFail()->checkout_url);
+        }
+    }
+
+    public function test_selected_payment_groups_limit_midtrans_methods_without_changing_price(): void
+    {
+        config(['services.midtrans.server_key' => 'sandbox-test-key']);
+        $this->actingAs(User::factory()->create());
+        Http::fake(['app.sandbox.midtrans.com/*' => Http::response(['redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/token'], 201)]);
+
+        foreach (['ewallet' => ['gopay', 'shopeepay', 'dana', 'ovo'], 'bank' => ['bca_va', 'bni_va', 'bri_va', 'echannel', 'permata_va']] as $channel => $methods) {
+            $this->post(route('membership.checkout'), ['channel' => $channel])->assertRedirect();
+            Http::assertSent(fn ($request) => $request['enabled_payments'] === $methods);
+            $this->assertSame(29000, Payment::latest('id')->firstOrFail()->amount);
         }
     }
 

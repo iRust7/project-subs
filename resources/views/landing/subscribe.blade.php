@@ -27,7 +27,7 @@
                                 <div class="col-lg-4 col-md-12 col-sm-6 mb-30">
                                     <div class="single-defination">
                                         <h3 class="mb-20">30 hari akses</h3>
-                                        <p>Akses dimulai setelah status pesanan SANDBOX dikonfirmasi server. Pesanan berikutnya menambah 30 hari.</p>
+                                        <p>Akses dimulai setelah status pesanan dikonfirmasi server. Pesanan berikutnya menambah 30 hari.</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-4 col-md-12 col-sm-6 mb-30">
@@ -40,7 +40,10 @@
                         </div>
                         <div class="section-top-border">
                             <h2 class="mb-20">Cara kerja checkout</h2>
-                            <p>Pilih QRIS, e-wallet, atau transfer bank pada halaman Midtrans SANDBOX. Semua pilihan hanya simulasi; jangan gunakan dana atau rekening sungguhan. Redirect browser tidak mengaktifkan akses: status diperiksa melalui notifikasi dan API Midtrans di server.</p>
+                            <p>Pilih metode pada ringkasan pesanan. Akses dimulai setelah status dikonfirmasi server, bukan setelah browser kembali.</p>
+                            @if (filled(config('services.midtrans.server_key')))
+                                <p class="mb-0"><small>Lingkungan pembayaran pengujian aktif. Tidak ada transfer uang atau pembayaran produksi.</small></p>
+                            @endif
                             <p>Newsletter terpisah dan tidak memberikan akses premium.</p>
                         </div>
                     </div>
@@ -50,18 +53,24 @@
                                 <h2>Ringkasan pesanan</h2>
                                 <p>INS Premium · 30 hari</p>
                                 <h3>Rp29.000 <small>/ 30 hari</small></h3>
-                                <p role="status"><strong>MIDTRANS SANDBOX — transaksi uji coba, bukan pembayaran uang sungguhan.</strong></p>
                                 <p>Tidak ada tagihan otomatis. Akses hanya dimulai setelah konfirmasi server.</p>
                                 @guest
-                                    <p>Masuk atau buat akun pembaca untuk melanjutkan checkout SANDBOX.</p>
+                                    <p>Masuk atau buat akun pembaca untuk melanjutkan checkout.</p>
                                     <div class="button-group-area">
-                                        <a href="{{ route('login') }}" class="genric-btn primary">Masuk untuk checkout SANDBOX</a>
+                                        <a href="{{ route('login') }}" class="genric-btn primary">Masuk untuk checkout</a>
                                         <a href="{{ route('register') }}" class="genric-btn primary-border">Daftar pembaca</a>
                                     </div>
                                 @else
                                     <form method="POST" action="{{ route('membership.checkout') }}">
                                         @csrf
-                                        <button type="submit" class="genric-btn primary">Checkout SANDBOX · Rp29.000</button>
+                                        <fieldset class="mb-20">
+                                            <legend class="mb-10">Pilih metode pembayaran</legend>
+                                            <div class="switch-wrap d-flex justify-content-between"><label for="channel-qris">QRIS</label><div class="primary-radio"><input type="radio" id="channel-qris" name="channel" value="qris" required {{ old('channel', 'qris') === 'qris' ? 'checked' : '' }}><label for="channel-qris"></label></div></div>
+                                            <div class="switch-wrap d-flex justify-content-between"><label for="channel-ewallet">Dompet digital (GoPay, ShopeePay, DANA, OVO)</label><div class="primary-radio"><input type="radio" id="channel-ewallet" name="channel" value="ewallet" required {{ old('channel') === 'ewallet' ? 'checked' : '' }}><label for="channel-ewallet"></label></div></div>
+                                            <div class="switch-wrap d-flex justify-content-between"><label for="channel-bank">Transfer bank / virtual account</label><div class="primary-radio"><input type="radio" id="channel-bank" name="channel" value="bank" required {{ old('channel') === 'bank' ? 'checked' : '' }}><label for="channel-bank"></label></div></div>
+                                        </fieldset>
+                                        @error('channel') <p role="alert">{{ $message }}</p> @enderror
+                                        <button type="submit" class="genric-btn primary">Lanjut ke checkout · Rp29.000</button>
                                     </form>
                                     <div class="button-group-area mt-10">
                                         <a href="{{ route('membership.account') }}" class="genric-btn primary-border">Akun membership dan pesanan</a>
@@ -72,23 +81,23 @@
                     </div>
                 </div>
 
-                <div class="section-top-border" aria-labelledby="test-access-title">
-                    <h2 id="test-access-title" class="mb-20">Alternatif: akses TEST satu kali</h2>
-                    <p>Uji akses artikel selama 30 hari tanpa pembayaran atau transaksi. Ini bukan membership berbayar dan tidak dapat diulang.</p>
+                <div class="section-top-border" aria-labelledby="intro-access-title">
+                    <h2 id="intro-access-title" class="mb-20">Akses pengenalan satu kali</h2>
+                    <p>Coba akses artikel selama 30 hari tanpa biaya atau transaksi. Ini bukan membership berbayar dan tidak dapat diulang.</p>
                     @guest
-                        <p><a href="{{ route('login') }}">Masuk</a> atau <a href="{{ route('register') }}">daftar</a> untuk menggunakan akses TEST.</p>
+                        <p><a href="{{ route('login') }}">Masuk</a> atau <a href="{{ route('register') }}">daftar</a> untuk menggunakan akses pengenalan.</p>
                     @else
                         @if (auth()->user()->demo_access_activated_at)
                             @if (auth()->user()->demo_access_expires_at?->isFuture())
-                                <p role="status">Akses TEST aktif sampai {{ auth()->user()->demo_access_expires_at->format('d M Y H:i') }}. Tidak ada pembayaran atau transaksi.</p>
+                                <p role="status">Akses pengenalan aktif sampai {{ auth()->user()->demo_access_expires_at->format('d M Y H:i') }}. Tidak ada biaya atau transaksi.</p>
                             @else
-                                <p role="status">Akses TEST berakhir pada {{ auth()->user()->demo_access_expires_at?->format('d M Y H:i') ?? 'tanggal tidak tersedia' }}. Tidak dapat diulang; tidak ada tagihan.</p>
+                                <p role="status">Akses pengenalan berakhir pada {{ auth()->user()->demo_access_expires_at?->format('d M Y H:i') ?? 'tanggal tidak tersedia' }}. Tidak dapat diulang; tidak ada tagihan.</p>
                             @endif
                         @else
                             <form method="POST" action="{{ route('subscribe.activate') }}">
                                 @csrf
-                                <p>Konfirmasi aktivasi akses TEST sekali saja. Jangan masukkan data pembayaran.</p>
-                                <button type="submit" class="genric-btn primary-border">Aktifkan akses TEST tanpa pembayaran</button>
+                                <p>Konfirmasi aktivasi akses pengenalan sekali saja. Tidak ada biaya atau data pembayaran.</p>
+                                <button type="submit" class="genric-btn primary-border">Aktifkan akses pengenalan tanpa biaya</button>
                             </form>
                         @endif
                     @endguest

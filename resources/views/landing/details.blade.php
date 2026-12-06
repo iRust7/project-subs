@@ -39,12 +39,12 @@
                                      <div class="single-news mb-30">
                                          <div class="whats-news-caption">
                                                 <h4>Artikel Eksklusif INS</h4>
-                                                <p>Lanjutkan membaca dengan akses INS Premium. Transaksi Midtrans SANDBOX hanya uji coba, bukan pembayaran sungguhan; akses TEST terpisah tanpa transaksi. Newsletter tidak membuka akses premium.</p>
+                                                <p>Lanjutkan membaca dengan akses INS Premium. Lingkungan pembayaran pengujian tidak memindahkan uang; akses pengenalan tersedia terpisah tanpa biaya. Newsletter tidak membuka akses premium.</p>
                                                 @guest
                                                     <a href="{{ route('login') }}" class="boxed-btn">Masuk untuk membaca</a>
                                                     <a href="{{ route('register') }}" class="boxed-btn">Daftar pembaca</a>
                                                 @else
-                                                    <a href="{{ route('subscribe.show') }}" class="boxed-btn">Lihat paket dan akses TEST</a>
+                                                    <a href="{{ route('subscribe.show') }}" class="boxed-btn">Lihat paket dan akses pengenalan</a>
                                                 @endguest
                                          </div>
                                      </div>
